@@ -1,0 +1,9 @@
+%populate {
+    object PowerStatus.PowerSensor {
+        instance add(0, "demo") {
+            parameter Name = "Dummy Power Sensor";
+            parameter Enable = 0;
+            parameter PowerPath = "";
+        }
+    }
+}

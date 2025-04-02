@@ -1,0 +1,111 @@
+%define {
+    /**
+     * Status of the power of the device.
+     * @version 2.19
+     */
+    %persistent object PowerStatus {
+        /**
+         * Represents the power sensor parameters including voltage, current, and power measurements.
+         * At most one entry in this table can exist with a given value for Name, or with a given value for Alias.
+         * @version 2.19
+         */
+        %persistent object PowerSensor[] {
+            on action destroy call powersensor_destroy;
+
+            /**
+             * The number of entries in the PowerSensor table
+             * @version 2.19
+             */
+            counted with PowerSensorNumberOfEntries;
+
+            /**
+             * A non-volatile unique key used to reference this instance. Alias provides a mechanism for a Controller to label this instance for future reference.
+             *
+             * The following mandatory constraints MUST be enforced:
+             *
+             * The value MUST NOT be empty.
+             * The value MUST start with a letter.
+             * If the value is not assigned by the Controller at creation time, the Agent MUST assign a value with an “cpe-” prefix.
+             * 
+             * Once it’s been set, this parameter is immutable.
+             * This is a non-functional key and its value MUST NOT change once it’s been assigned by the Controller or set internally by the Agent.
+             * @version 2.19
+             */
+            %persistent %write-once %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+             * Indicates whether or not the power sensor is enabled.
+             * @version 2.19
+             */
+            %persistent bool Enable = false;
+
+            /**
+             * The status of this power sensor.
+             * Enumeration of: 
+             * + Disabled (The sensor is not currently sampling the power) 
+             * + Enabled (The sensor is currently sampling the power)
+             * + Error (The sensor error currently prevents sampling the power)
+             * @version 2.19
+             */
+            %read-only string Status = "Disabled" {
+                on action validate call check_enum ["Disabled", "Enabled", "Error"];
+            }
+
+            /**
+             * Name of this power sensor. This text MUST be sufficient to distinguish this power sensor from other power sensors.
+             * @version 2.19
+             */
+            %persistent %write-once %unique %key string Name;
+
+             /**
+             * The time at which this power sensor’s last good reading was obtained.
+             * The Unknown Time value, as defined in TR-106, indicates a good reading has not been obtained since last reset.
+             * Value Change Notification requests for this parameter MAY be denied.
+             * @version 2.19
+             */
+            %read-only datetime LastUpdate = "${default_timestamp}";
+
+            /**
+             * The voltage measured by the sensor, in mV.
+             * Not implemented.
+             * @version 2.19
+             */
+            %read-only uint32 Voltage;
+
+            /**
+             * The current measured by the sensor, in mA.
+             * Not implemented.
+             * @version 2.19
+             */
+            %read-only uint32 Current;
+
+            /**
+             * The power measured by the sensor, in mW.
+             * @version 2.19
+             */
+            %read-only uint32 Power;
+
+            /**
+             * Filepath to the power register.
+             */
+            %protected %persistent string PowerPath;
+
+            /**
+             * The interval, measured in seconds, in which the device polls this PowerSensor.
+             */
+            %protected %persistent uint32 PollingInterval = 10;
+        }
+    }
+}
+
+%populate {
+    on event "dm:instance-added" call powersensor_added
+        filter 'path matches "PowerStatus\.PowerSensor\.$"';
+
+    on event "dm:object-changed" call powersensor_changed
+        filter 'path matches "^PowerStatus\.PowerSensor\.[0-9]+\.$" && (contains("parameters.Enable")
+                                                                        || contains("parameters.PollingInterval")
+                                                                        || contains("parameters.PowerPath"))';
+}
