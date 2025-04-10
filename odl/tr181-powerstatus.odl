@@ -1,0 +1,45 @@
+#include "mod_sahtrace.odl";
+#include "mod_apparmor.odl";
+#include "global_amxb_timeouts.odl";
+
+%config {
+    name = "tr181-powerstatus";
+    default_timestamp = "0001-01-01T00:00:00Z";
+    
+    // prefix for vendor specific objects and/or parameters
+    prefix_ = "X_PRPL-COM_";
+
+    // main files
+    definition_file = "${name}_definition.odl";
+
+    odl = {
+        dm-load = true,
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
+        load-dm-events = true,
+        dm-events-before-start = true,
+        dm-defaults = "${name}_defaults/",
+        directory = "${storage-path}/odl"
+    };
+
+    sahtrace = {
+        type = "syslog",
+        level = "${default_log_level}"
+    };
+
+    trace-zones = {
+        tr181-powerstatus = "${default_trace_zone_level}",
+        dm-powerstatus = "${default_trace_zone_level}",
+        powersensor = "${default_trace_zone_level}"
+    };
+}
+
+import "${name}.so" as "${name}";
+
+include "${definition_file}";
+#include "${name}_caps.odl";
+
+%define {
+    entry-point "${name}".tr181_powerstatus_main;
+}

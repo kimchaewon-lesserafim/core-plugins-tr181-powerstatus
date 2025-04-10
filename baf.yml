@@ -1,0 +1,120 @@
+name: tr181-powerstatus
+
+short_description: "tr181-powerstatus plugin"
+long_description: ""
+
+type: plugin
+category: tr181-manager
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/tr181-powerstatus"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+  holder: "SoftAtHome"
+
+configs:
+  CONFIG_SAH_AMX_TR181_POWERSTATUS:
+    super: True
+    default: y
+    type: bool
+    description: "Build a tr181 compatible powerstatus plugin"
+  CONFIG_SAH_AMX_TR181_POWERSTATUS_ORDER:
+    depends: CONFIG_SAH_AMX_TR181_POWERSTATUS
+    default: 15
+    type: int
+    description: "Start up order"
+  CONFIG_SAH_AMX_TR181_POWERSTATUS_RUN_AS_USER:
+    depends: CONFIG_SAH_AMX_TR181_POWERSTATUS
+    default: "tr181_app"
+    type: string
+    description: "User will be used for the tr181-powerstatus plugin"
+  CONFIG_SAH_AMX_TR181_POWERSTATUS_RUN_AS_GROUP:
+    depends: CONFIG_SAH_AMX_TR181_POWERSTATUS
+    default: "tr181_app"
+    type: string
+    description: "Group will be used for the tr181-powerstatus plugin"
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "odl"
+  clean:
+    - directory: "src"
+    - directory: "odl"
+    - directory: "test"
+    - directory: "doc"
+
+  doc:
+    - directory: "doc"
+      target: "doc"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+  - source: "output/$(MACHINE)/object/$(COMPONENT).so"
+    destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0755"
+    version: False
+  - source: "odl/$(COMPONENT).odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_definition.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_caps.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_mapping.odl"
+    destination: "/etc/amx/tr181-device/extensions/01_device-$(COMPONENT)_mapping.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_defaults/*"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/"
+    permissions: "0644"
+  - source: "acl/$(COMPONENT).json"
+    destination: "/usr/share/acl.d/$(COMPONENT).json"
+    permissions: "0644"
+  - source: "$(BINDIR)/amxrt"
+    destination: "$(BINDIR)/$(COMPONENT)"
+    symbolic: "True"
+  - source: "scripts/$(COMPONENT).sh"
+    destination: "$(INITDIR)/$(COMPONENT)"
+    permissions: "0755"
+    debug:
+      order: $(CONFIG_SAH_AMX_TR181_POWERSTATUS_ORDER)
+    init:
+      start: $(CONFIG_SAH_AMX_TR181_POWERSTATUS_ORDER)
+      stop: $(CONFIG_SAH_AMX_TR181_POWERSTATUS_ORDER)
+
+dependencies:
+  compile:
+  - name: "libamxb"
+    min: "*"
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+
+  runtime:
+  - name: "libamxb"
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxo"
+  - name: "libsahtrace"
+  - name: "amxrt"
+
+doc:
+  parser: "amx"
+  odl:
+    - "odl/$(COMPONENT).odl"
+    - "odl/$(COMPONENT)_definition.odl"

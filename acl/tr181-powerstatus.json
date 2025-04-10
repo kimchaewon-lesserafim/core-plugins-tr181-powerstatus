@@ -1,0 +1,10 @@
+{
+	"user": "tr181_app",
+	"publish": [ "PowerStatus*"],
+	"access": {
+		"PowerStatus*": {
+			"methods": [ "*" ]
+		}
+	},
+	"subscribe": [ "PowerStatus*"]
+}
