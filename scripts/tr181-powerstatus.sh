@@ -36,4 +36,3 @@ stop_service() {
     deregister_service ${name}
     #postservice_hook
 }
-
